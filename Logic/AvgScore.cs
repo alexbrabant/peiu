@@ -14,11 +14,12 @@ namespace Logic
         public EducationalElement Element { get => element; }
         public float Average { get => average; }
 
-        public AvgScore(float score, EducationalElement element)
+        public AvgScore(EducationalElement elem, float avg)
         {
-            this.average = score;
-            this.element = element;
+            element = elem;
+            average = avg;
         }
+
 
         public override string ToString()
         {

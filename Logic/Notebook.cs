@@ -27,7 +27,6 @@ namespace Logic
         }
         public void AddModule(string name)
         {
-            // teste si le module n'existe pas encore
             if (modules.Find((m) => { return m.Name == name; }) == null)
             {
                 Module module = new Module();
@@ -58,7 +57,7 @@ namespace Logic
                 if (coefs != 0)
                 {
                     float moyenne = total / coefs;
-                    AvgScore avg = new AvgScore(moyenne, u);
+                    AvgScore avg = new AvgScore(u, moyenne);
                     scores.Add(avg);
                     totalGeneral += moyenne * u.Coef;
                     totalCoefs += u.Coef;
@@ -67,7 +66,7 @@ namespace Logic
             if (totalCoefs != 0)
             {
                 EducationalElement general = new Unit() { Coef = 1, Name = "General" };
-                AvgScore final = new AvgScore(totalGeneral / totalCoefs, general);
+                AvgScore final = new AvgScore(general, totalGeneral / totalCoefs);
                 scores.Add(final);
             }
 

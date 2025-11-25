@@ -13,34 +13,42 @@ namespace TestLogic
         public void TestName()
         {
             Module m = new Module() { Name = "Test", Coef = 2 };
-            AvgScore avg = new AvgScore(10, m);
+            AvgScore avg = new AvgScore(m, 10);
             Assert.Equal("Test", avg.Element.Name);
             Assert.Equal(10, (double)avg.Average, 3);
         }
         [Fact]
         public void TestComputeUnit()
         {
-            Unit u1 = new Unit() { Coef = 25, Name = "UE31" };
-            Module m = new Module() { Name = "R301", Coef = 0 };
-            ModUnit r = new ModUnit() { Unit=u1, Module= m, Coef=15, Name="R301" };
-            Exam e1 = new Exam() { Coef = 2, Module = m, Score = 9 };
-            Exam e2 = new Exam() { Coef = 1.5f, Module = m, Score = 14.5f };
-            Module m2 = new Module() { Name = "R302", Coef = 0 };
-            ModUnit r2 = new ModUnit() { Unit = u1, Module = m2, Coef = 10, Name = "R302" };
-            Exam e3 = new Exam() { Coef = 3, Module = m2, Score = 15 };
-            List<Exam> exams = new List<Exam>() { e1, e2, e3 };
-            var expectedAvg = (14.5 * 1.5 + 9 * 2) / 3.5;
-            var expectedAvg2 = 15;
-            u1.AddModUnit(r);
-            u1.AddModUnit(r2);
+            Module m1 = new Module() { Name = "Maths", Coef = 2 };
+            Module m2 = new Module() { Name = "Physique", Coef = 3 };
 
-            var list = u1.ComputeAverages(exams);
-            Assert.NotNull(list);
-            Assert.Equal(2, list.Length);
-            Assert.Equal(m.Name, list[0].Element.Name);
-            Assert.Equal(m2.Name, list[1].Element.Name);
-            Assert.Equal(expectedAvg, list[0].Average, 3);
-            Assert.Equal(expectedAvg2, (double)list[1].Average, 3);
+            Unit u = new Unit() { Name = "Sciences", Coef = 1 };
+            ModUnit mu1 = new ModUnit() { Module = m1, Unit = u };
+            ModUnit mu2 = new ModUnit() { Module = m2, Unit = u };
+            u.AddModUnit(mu1);
+            u.AddModUnit(mu2);
+
+            List<Exam> exams = new List<Exam>()
+    {
+        new Exam() { Module = m1, Score = 10, Coef = 1, IsAbsent = false },
+        new Exam() { Module = m1, Score = 14, Coef = 2, IsAbsent = false },
+
+        new Exam() { Module = m2, Score = 8, Coef = 1, IsAbsent = false },
+        new Exam() { Module = m2, Score = 12, Coef = 3, IsAbsent = false }
+    };
+
+            AvgScore[] results = u.ComputeAverages(exams);
+
+            Assert.Equal(2, results.Length);
+
+            // Moyenne m1 = (10×1 + 14×2) / (1+2) = 12.67
+            Assert.Equal(12.67, (double)results[0].Average, 2);
+            Assert.Equal("Maths", results[0].Element.Name);
+
+            // Moyenne m2 = (8×1 + 12×3) / (1+3) = 11
+            Assert.Equal(11, (double)results[1].Average, 2);
+            Assert.Equal("Physique", results[1].Element.Name);
         }
     }
 }

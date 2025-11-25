@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace Logic
 {
@@ -11,22 +12,23 @@ namespace Logic
         public AvgScore ComputeAverage(IEnumerable<Exam> exams)
         {
             AvgScore avg = null;
-            float score = 0;
-            float coefs = 0;
-            foreach (Exam e in exams)
+            var moduleExams = exams.Where(e => e.Module.Equals(this) && !e.IsAbsent).ToList();
+            if (moduleExams.Count > 0)
             {
-                if (e.Module.Name == this.Name)
+                float totalScore = 0;
+                float totalCoef = 0;
+                foreach (var exam in moduleExams)
                 {
-                    score += e.Score * e.Coef;
-                    coefs += e.Coef;
+                    totalScore += exam.Score * exam.Coef;
+                    totalCoef += exam.Coef;
                 }
-            }
-            if (coefs != 0)
-            {
-                float average = score / coefs;
-                avg = new AvgScore(average, this);
+                float average = totalScore / totalCoef;
+                avg = new AvgScore(this, average);
             }
             return avg;
+
         }
+
+
     }
 }
